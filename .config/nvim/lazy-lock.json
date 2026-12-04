@@ -12,7 +12,7 @@
   "dracula": { "branch": "master", "commit": "c689958744a93851b870e17ede7e9cbd28bc7cf8" },
   "flash.nvim": { "branch": "main", "commit": "5f0f270fdc7c5b0c21d903ee85b9cb06f2ac636a" },
   "friendly-snippets": { "branch": "main", "commit": "7a1c9f7897a4eb078b157a04c7af81e5869215b1" },
-  "gitsigns.nvim": { "branch": "main", "commit": "68ba77c0a12f4b9527fa74fb6be9a34358a88bf3" },
+  "gitsigns.nvim": { "branch": "main", "commit": "3a807e2df9b8cf65997d49d41842d6229b484eed" },
   "grug-far.nvim": { "branch": "main", "commit": "91b7e58b6ffc6ddad5acb7a7c1df21257724449e" },
   "guess-indent.nvim": { "branch": "main", "commit": "84a4987ff36798c2fc1169cbaff67960aed9776f" },
   "inc-rename.nvim": { "branch": "main", "commit": "ddff8bd3eccedf043bd73f5bf89cf90d2d6d8105" },

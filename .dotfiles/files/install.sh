@@ -69,7 +69,7 @@ setup_apt() {
 setup_hashicorp() {
     local url="https://apt.releases.hashicorp.com/gpg"
     local repo
-    repo="deb [arch=$(dpkg --print-architecture)] https://apt.releases.hashicorp.com $(codename) main"
+    repo="deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/trusted.gpg.d/hashicorp.gpg] https://apt.releases.hashicorp.com $(codename) main"
     setup_gpg "$url" hashicorp.gpg
     setup_apt "$repo" hashicorp.list
     sudo apt-get update
@@ -90,15 +90,20 @@ cmd_anki() {
     rm -rf "$dir"
 }
 
-# Chrome manages its own repository
 cmd_chrome() {
     brew_install_cask google-chrome || return 0
 
-    cd "$HOME/Downloads"
-    curl -fsSL https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -o chrome.deb
-    sudo dpkg --install --force-all chrome.deb
-    sudo apt-get install -fy
-    rm chrome.deb
+    local url="https://dl.google.com/linux/linux_signing_key.pub"
+    local repo="Types: deb
+URIs: https://dl.google.com/linux/chrome-stable/deb/
+Suites: stable
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/google-chrome.gpg"
+    setup_gpg "$url" google-chrome.gpg /usr/share/keyrings
+    setup_apt "$repo" google-chrome.sources
+    sudo apt-get update
+    sudo apt-get install -y google-chrome-stable
 }
 
 # https://code.visualstudio.com/docs/setup/linux
@@ -106,9 +111,15 @@ cmd_code() {
     brew_install_cask visual-studio-code || return 0
 
     local url="https://packages.microsoft.com/keys/microsoft.asc"
-    local repo="deb [arch=amd64,arm64,armhf signed-by=/etc/apt/trusted.gpg.d/packages.microsoft.gpg] https://packages.microsoft.com/repos/code stable main"
-    setup_gpg "$url" packages.microsoft.gpg
-    setup_apt "$repo" vscode.list
+    local repo
+    repo="Types: deb
+URIs: https://packages.microsoft.com/repos/code
+Suites: stable
+Components: main
+Architectures: $(dpkg --print-architecture)
+Signed-By: /usr/share/keyrings/microsoft.gpg"
+    setup_gpg "$url" microsoft.gpg /usr/share/keyrings
+    setup_apt "$repo" vscode.sources
     sudo apt-get update
     sudo apt-get install -y code
 }
@@ -117,10 +128,14 @@ cmd_cursor() {
     brew_install_cask cursor || return 0
 
     local url="https://downloads.cursor.com/keys/anysphere.asc"
-    local repo
-    repo="deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/trusted.gpg.d/cursor.gpg] https://downloads.cursor.com/aptrepo stable main"
-    setup_gpg "$url" cursor.gpg
-    setup_apt "$repo" cursor.list
+    local repo="Types: deb
+URIs: https://downloads.cursor.com/aptrepo
+Suites: stable
+Components: main
+Architectures: amd64 arm64
+Signed-By: /usr/share/keyrings/anysphere.gpg"
+    setup_gpg "$url" anysphere.gpg /usr/share/keyrings
+    setup_apt "$repo" cursor.sources
     sudo apt-get update
     sudo apt-get install -y cursor
 }
@@ -140,8 +155,10 @@ cmd_dbeaver() {
 # https://docs.docker.com/engine/install/ubuntu/
 cmd_docker() {
     # Default is ctrl-p, ctrl-q
-    mkdir -p "$HOME/.docker"
-    printf '{\n    "detachKeys": "ctrl-z,z"\n}\n' > "$HOME/.docker/config.json"
+    if [[ ! -e "$HOME/.docker/config.json" ]]; then
+        mkdir -p "$HOME/.docker"
+        printf '{\n    "detachKeys": "ctrl-z,z"\n}\n' > "$HOME/.docker/config.json"
+    fi
 
     brew_install_cask docker || return 0
 
@@ -256,7 +273,7 @@ cmd_sublime() {
     brew_install_cask sublime-text || return 0
 
     local url="https://download.sublimetext.com/sublimehq-pub.gpg"
-    local repo="deb https://download.sublimetext.com/ apt/stable/"
+    local repo="deb [signed-by=/etc/apt/trusted.gpg.d/sublimehq-pub.gpg] https://download.sublimetext.com/ apt/stable/"
     setup_gpg "$url" sublimehq-pub.gpg
     setup_apt "$repo" sublime-text.list
     sudo apt-get update
